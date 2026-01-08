@@ -39,7 +39,7 @@ class BotConfig:
     owner_id: int # 追加
     trigger_emoji: str = "📝"
     max_history: int = 100
-    model_name: str = "gemini-1.5-flash"
+    model_name: str = "gemini-3-flash-preview"
 
     @classmethod
     def from_env(cls) -> "BotConfig":
@@ -328,11 +328,9 @@ class ObsidianBot(discord.Client):
     async def _collect_history(self, end_msg: discord.Message, target_user_id: int) -> List[discord.Message]:
         collected = [end_msg]
         async for msg in end_msg.channel.history(limit=self.config.max_history, before=end_msg):
-            if msg.author.bot:
-                if "Saved" in msg.content:
-                    break
-                continue
             if msg.author.id == target_user_id:
+                if any(str(r) == "✅" and r.me for r in msg.reactions):
+                    break
                 collected.append(msg)
         return collected
 
